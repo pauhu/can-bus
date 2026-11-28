@@ -17,7 +17,7 @@ This repository is a base pack: the open method in [METHOD.md](METHOD.md), plus 
 
 ## Utensils
 
-Empty templates and checks for the files the method names. Every check exits 0 on pass and 1 on fail with one reason line.
+Empty templates and checks for the files the method names. Each check exits 0 when the records it reads are well formed and 1 otherwise. A check proves record format and links, not that the method is complete.
 
 - `scope.md`: the vehicle or machine, owner, purpose, data fields, modes and signature.
 - `adapter.md`: adapter model, firmware, settings and the transmit checks for both modes.
