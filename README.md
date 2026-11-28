@@ -25,6 +25,6 @@ Fork this base pack and add your own tools; see [EXTENDING.md](EXTENDING.md). Ke
 
 ## Licence
 
-Code and configuration: Apache License 2.0 ([LICENSE](LICENSE), [NOTICE](NOTICE)). The method text in METHOD.md: CC BY 4.0, with credit to Pauhu Ltd.
+METHOD.md is licensed under CC BY 4.0, with credit to Pauhu Ltd. Every other file in this repository, including code, configuration, README.md, AGENTS.md and llms.txt, is licensed under the Apache License 2.0 ([LICENSE](LICENSE), [NOTICE](NOTICE)).
 
 Copyright © 2026 Pauhu Ltd. Written and maintained by Pauhu Ltd.
