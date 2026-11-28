@@ -15,6 +15,28 @@ This repository is a base pack: the open method in [METHOD.md](METHOD.md), plus 
 
 [METHOD.md](METHOD.md) is a step-by-step method you can run with your own tools, with checkable acceptance criteria and what each check does and does not prove.
 
+## Utensils
+
+Empty templates and checks for the files the method names. Every check exits 0 on pass and 1 on fail with one reason line.
+
+- `scope.md`: the vehicle or machine, owner, purpose, data fields, modes and signature.
+- `adapter.md`: adapter model, firmware, settings and the transmit checks for both modes.
+- `allowlist.tsv`: allowed message identifiers with meaning, source and decoding rule.
+- `polling.tsv`: the standard read requests active polling may send, with purpose.
+- `writes.tsv`: the write allowlist per vehicle, with a validation record for each command.
+- `replay/`: reference replay records (`replay/TEMPLATE.md`).
+- `confirmations.log`: each clear or write attempt, allowed or refused.
+- `hashes/hourly.tsv`: hourly hashes of each log file, kept in a separate append-only record.
+- `deletions.log`: each deletion with its date, file hash and owner confirmation.
+- `checks/check-allowlist.sh`: fails an allowlist row with a blank meaning, source or decoding rule.
+- `checks/check-polling.sh`: fails a polling read with a blank purpose or scope reference.
+- `checks/check-writes.sh`: fails a write row with no validation record.
+- `checks/check-confirmations.sh`: fails an attempt line with a blank field.
+- `checks/check-hashes.sh`: fails an hourly hash line that is not a 64-character sha256.
+- `checks/check-deletions.sh`: fails a deletion line with a blank field.
+- `checks/check-replay.sh`: fails a replay record with a blank decoder version, result or run date.
+- `.github/workflows/checks.yml`: runs every script in `checks/` on push.
+
 ## The Pauhu Menu
 
 This repository is one item on [the Pauhu Menu](https://github.com/pauhu), which lists every Pauhu repository and the developer key terms in one place.
