@@ -5,7 +5,10 @@
 f=writes.tsv
 [ -f "$f" ] || { echo "FAIL: $f is missing"; exit 1; }
 ROOT=$(pwd -P) || exit 1
-awk -F'\t' -v root="$ROOT" -v cols="vehicle command validation_record" '
+t=$(mktemp) || exit 1
+trap 'rm -f "$t"' EXIT
+# awk only validates columns and prints "line<TAB>path"; paths never reach a shell.
+awk -F'\t' -v cols="vehicle command validation_record" '
 /^#/ || /^[[:space:]]*$/ { next }
 !h {
   h = 1; n = split(cols, w, " ")
@@ -17,12 +20,18 @@ awk -F'\t' -v root="$ROOT" -v cols="vehicle command validation_record" '
   for (k = 1; k <= n; k++) if ($(c[w[k]]) == "") { printf "FAIL: %s line %d has a blank %s\n", FILENAME, NR, w[k]; bad = 1; exit 1 }
   p = $(c["validation_record"])
   rows++
-  if (p ~ /^\// || p ~ /\.\./ || index(p, "\047") > 0) { printf "FAIL: %s line %d validation record %s is not a plain relative path\n", FILENAME, NR, p; bad = 1; exit 1 }
-  cmd = "realpath -e -- \047" p "\047 2>/dev/null"; r = ""; cmd | getline r; close(cmd)
-  if (r == "" || index(r, root "/") != 1 || system("test -f \047" r "\047") != 0) { printf "FAIL: %s line %d validation record %s does not resolve to a file inside the repo\n", FILENAME, NR, p; bad = 1; exit 1 }
+  if (p ~ /^\// || p ~ /\.\./) { printf "FAIL: %s line %d validation record %s is not a plain relative path\n", FILENAME, NR, p; bad = 1; exit 1 }
+  printf "ROW\t%d\t%s\n", NR, p
 }
-END { if (!rows && !bad) print "EMPTY" }' "$f" > .writes.out; rc=$?
-out=$(cat .writes.out); rm -f .writes.out
-[ "$rc" -eq 0 ] || { echo "$out"; exit 1; }
-[ "$out" = EMPTY ] && { echo "SKIP: $f has no write row yet (empty template)"; exit 0; }
+END { if (!rows && !bad) print "EMPTY" }' "$f" > "$t"; rc=$?
+if [ "$rc" -ne 0 ]; then grep '^FAIL' "$t"; exit 1; fi
+[ "$(cat "$t")" = EMPTY ] && { echo "SKIP: $f has no write row yet (empty template)"; exit 0; }
+bad=0
+while IFS='	' read -r tag ln p; do
+  [ "$tag" = ROW ] || continue
+  r=$(realpath -e -- "$p" 2>/dev/null) || r=""
+  case "$r" in "$ROOT"/*) [ -f "$r" ] || r="" ;; *) r="" ;; esac
+  if [ -z "$r" ]; then echo "FAIL: $f line $ln validation record $p does not resolve to a file inside the repo"; bad=1; break; fi
+done < "$t"
+[ "$bad" -eq 0 ] || exit 1
 echo "PASS: $f (validation records exist inside the repo; their content is not read)"
