@@ -17,7 +17,7 @@ This repository is a base pack: the open method in [METHOD.md](METHOD.md), plus 
 
 ## Utensils
 
-Empty templates and checks for the files the method names. Each check exits 0 when the records it reads are well formed and 1 otherwise. A check proves record format and links, not that the method is complete.
+Empty templates and checks for the files the method names. Each check prints PASS, FAIL or SKIP and exits 1 only on FAIL. SKIP means the record has no entries yet, so nothing was verified; on an empty template a PASS means there was no record to fail, not that the work was done. A check proves record format and links, not that the method is complete, and it never runs a test or reads a served copy.
 
 - `scope.md`: the vehicle or machine, owner, purpose, data fields, modes and signature.
 - `adapter.md`: adapter model, firmware, settings and the transmit checks for both modes.
@@ -30,7 +30,7 @@ Empty templates and checks for the files the method names. Each check exits 0 wh
 - `deletions.log`: each deletion with its date, file hash and owner confirmation.
 - `checks/check-allowlist.sh`: fails an allowlist row with a blank meaning, source or decoding rule.
 - `checks/check-polling.sh`: fails a polling read with a blank purpose or scope reference.
-- `checks/check-writes.sh`: fails a write row with no validation record.
+- `checks/check-writes.sh`: fails a write row with a blank field or a validation record that does not resolve (symlinks followed) to a file inside the repo. Header only: SKIP. The record's content is not read.
 - `checks/check-confirmations.sh`: fails an attempt line with a blank field.
 - `checks/check-hashes.sh`: fails an hourly hash line that is not a 64-character sha256.
 - `checks/check-deletions.sh`: fails a deletion line with a blank field.
